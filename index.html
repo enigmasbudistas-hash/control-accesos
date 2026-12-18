@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Accesos</title>
+<meta name="theme-color" content="#ffe600">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Accesos">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#5d5d58;--plane:#ffe600;--line:#c9c9c4;--card:#f3f3f1;--red:#b3261e;--green:#0f733d}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a19;--ink:#f1f1ee;--mute:#a9a9a2;--line:#3a3a37;--card:#252523;--red:#ff8a80}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Helvetica Neue",sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{background:var(--plane);color:#111;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+header .in,main{max-width:720px;margin:0 auto}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:800}
+.sub{margin:4px 0 0;font-size:15px;opacity:.75}
+.clock{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.clock b{font-size:46px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.clock span{font-size:15px;opacity:.75}
+main{padding:0 16px}
+form{margin:18px 0 6px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+input{font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;min-height:52px;-webkit-appearance:none;appearance:none}
+input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--plane)}
+#matricula{text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+button{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:10px 16px;min-height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--plane);outline-offset:2px}
+.go{background:var(--ink);color:var(--bg);font-size:19px;min-height:58px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips:empty{display:none}
+.chips button{flex:none;min-height:38px;padding:6px 12px;font-weight:600;font-size:15px;border-color:var(--line);border-width:1.5px;border-radius:20px}
+.msg{min-height:22px;font-weight:700;margin:2px 0;color:var(--green)}
+.msg.err{color:var(--red)}
+h2{font-size:21px;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2 span{font-size:15px;color:var(--mute);font-weight:500}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+li .h{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+li .n{font-weight:700;overflow-wrap:anywhere}
+li .d{grid-column:2;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+li .p{background:var(--plane);color:#111;font-weight:800;padding:1px 7px;border-radius:4px;letter-spacing:.05em}
+li button{grid-row:1/3;grid-column:3;min-height:44px;padding:6px 12px;border-color:var(--line);font-weight:600}
+.empty{color:var(--mute);padding:8px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.bar button{width:100%;max-width:720px;margin:0 auto;display:block;background:var(--green);color:#fff;border-color:var(--green);font-size:19px;min-height:56px}
+#hoja{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column}
+#hoja.on{display:flex}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--plane);color:#111}
+.top h3{margin:0;font-size:20px;flex:1 1 120px}
+.top input{width:auto;min-height:44px;padding:6px 10px;font-size:16px;border-color:#111;background:#fff;color:#111}
+.top button{border-color:#111;background:#fff;color:#111;min-height:44px}
+.info{padding:8px 16px 0;color:var(--mute);font-size:15px}
+.grid{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 16px 16px}
+table{border-collapse:collapse;font-size:14px;background:#fff;color:#111;min-width:700px}
+th,td{border:1px solid #c8c8c8;padding:6px 9px;text-align:left;white-space:nowrap}
+thead tr:nth-child(2) th{background:#e3edf7;font-weight:700}
+.rn{background:#efefef!important;color:#777;text-align:center;font-weight:500;width:36px}
+.col{background:#efefef;color:#777;text-align:center;font-weight:500}
+tbody tr:nth-child(even) td{background:#fafafa}
+.tools{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.tools button{flex:1;min-height:50px}
+.tools .x{background:var(--green);color:#fff;border-color:var(--green)}
+#dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#dlg.on{display:flex}
+#dlg>div{background:var(--bg);border-radius:14px;padding:20px;max-width:380px;width:100%}
+#dlg p{margin:0 0 16px;font-weight:600}
+#dlg footer{display:flex;gap:8px;justify-content:flex-end}
+#dlg .del{background:var(--red);border-color:var(--red);color:#fff}
+.warn{background:#fde7e5;color:#7a1610;padding:10px 14px;border-radius:10px;font-weight:600;margin-top:14px}
+.tip{background:var(--card);padding:10px 14px;border-radius:10px;margin-top:14px;font-size:15px}
+.tip b{font-weight:700}
+@media(prefers-reduced-motion:no-preference){button:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Control de accesos</h1>
+  <p class="sub" id="hoy"></p>
+  <div class="clock"><b id="reloj">--:--</b><span>hora que se anotará</span></div>
+</div></header>
+
+<main>
+  <p class="warn" id="warn" hidden></p>
+  <p class="tip" id="tip" hidden>Para usarla sin internet: pulsa <b>Compartir</b> y después <b>Añadir a pantalla de inicio</b>, y ábrela siempre desde ese icono.</p>
+  <form id="f" autocomplete="off" novalidate>
+    <label for="local">Local a descargar</label>
+    <input id="local" name="local" enterkeyhint="next" autocapitalize="sentences" placeholder="Ej. Local 14">
+    <div class="chips" id="s-local"></div>
+    <label for="empresa">Empresa</label>
+    <input id="empresa" name="empresa" enterkeyhint="next" autocapitalize="sentences" placeholder="Ej. Transportes García">
+    <div class="chips" id="s-empresa"></div>
+    <label for="matricula">Matrícula</label>
+    <input id="matricula" name="matricula" enterkeyhint="next" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="1234 ABC">
+    <label for="nombre">Nombre y apellidos</label>
+    <input id="nombre" name="nombre" enterkeyhint="done" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Nombre y apellidos del conductor">
+    <button class="go" type="submit">Dar de alta entrada</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+
+  <h2>Entradas de hoy <span id="cuenta">0 vehículos</span></h2>
+  <ul id="lista"></ul>
+</main>
+
+<div class="bar"><button id="ver" type="button">Ver hoja Excel</button></div>
+
+<section id="hoja" aria-label="Hoja de entradas">
+  <div class="top">
+    <h3>Hoja del día</h3>
+    <input type="date" id="dia" aria-label="Día">
+    <button id="cerrar" type="button">Cerrar</button>
+  </div>
+  <div class="info" id="nota"></div>
+  <div class="grid"><table id="tabla"></table></div>
+  <div class="tools">
+    <button id="copiar" type="button">Copiar tabla</button>
+    <button id="xlsx" class="x" type="button">Exportar Excel</button>
+  </div>
+</section>
+
+<div id="dlg" role="dialog" aria-modal="true"><div>
+  <p id="dlgt"></p>
+  <footer><button id="no" type="button">Cancelar</button><button id="si" class="del" type="button">Borrar</button></footer>
+</div></div>
+
+<script src="xlsx.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const KEY="ca-entradas-v1";
+const COLS=["Nombre y apellidos","Hora de entrada","Matrícula","Empresa","Local a descargar"];
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const larga=k=>{const [y,m,d]=k.split("-").map(Number);const t=new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return t.charAt(0).toUpperCase()+t.slice(1)};
+const limpio=s=>s.trim().replace(/\s+/g," ");
+
+// ---------- Almacenamiento local (solo en este iPhone) ----------
+let todas=[],ok=true;
+function cargar(){try{todas=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(todas))todas=[]}catch(e){ok=false;todas=[]}}
+function guardarTodo(){try{localStorage.setItem(KEY,JSON.stringify(todas));return true}catch(e){return false}}
+cargar();
+if(!ok){$("warn").hidden=false;$("warn").textContent="Este navegador no deja guardar datos (¿modo privado?). Ábrela en Safari normal."}
+try{navigator.storage?.persist?.()}catch(e){}
+const enApp=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(!enApp)$("tip").hidden=false;
+
+let hoyKey=ymd(new Date()),diaKey=hoyKey,borrar=null;
+const delDia=k=>todas.filter(e=>e.dia===k).sort((a,b)=>a.ts-b.ts);
+
+function tick(){const n=new Date();$("reloj").textContent=hm(n);const k=ymd(n);if(k!==hoyKey){hoyKey=k;render()}$("hoy").textContent=larga(hoyKey)}
+
+// ---------- Sugerencias de local y empresa ----------
+function recientes(campo,filtro){
+  const f=filtro.toLowerCase(),vistos=new Set(),out=[];
+  for(let i=todas.length-1;i>=0&&out.length<6;i--){const v=todas[i][campo],k=v.toLowerCase();if(vistos.has(k))continue;vistos.add(k);if(!f||(k.includes(f)&&k!==f))out.push(v)}
+  return out;
+}
+let foco=null;
+function chips(){for(const c of["local","empresa"]){$("s-"+c).innerHTML=foco===c?recientes(c,$(c).value).map(v=>`<button type="button" data-c="${c}" data-v="${esc(v)}">${esc(v)}</button>`).join(""):""}}
+for(const c of["local","empresa"]){
+  $(c).addEventListener("focus",()=>{foco=c;chips()});
+  $(c).addEventListener("input",chips);
+  $(c).addEventListener("blur",()=>setTimeout(()=>{if(foco===c&&document.activeElement!==$(c)){foco=null;chips()}},200));
+  $("s-"+c).addEventListener("pointerdown",e=>e.preventDefault());
+  $("s-"+c).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(c).value=b.dataset.v;foco=null;chips();$(c==="local"?"empresa":"matricula").focus()});
+}
+
+// Siguiente campo con la tecla Intro
+const orden=["local","empresa","matricula","nombre"];
+orden.forEach((id,i)=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"&&i<3){e.preventDefault();$(orden[i+1]).focus()}}));
+$("matricula").addEventListener("input",e=>{const el=e.target,p=el.selectionStart,u=el.value.toUpperCase();if(u!==el.value){el.value=u;try{el.setSelectionRange(p,p)}catch(x){}}});
+
+// ---------- Lista de hoy ----------
+function render(){
+  const r=delDia(hoyKey).reverse();
+  $("cuenta").textContent=r.length+(r.length===1?" vehículo":" vehículos");
+  $("lista").innerHTML=r.length?r.map(e=>`<li><span class="h">${esc(e.hora)}</span><span class="n">${esc(e.nombre)}</span><span class="d"><span class="p">${esc(e.matricula)}</span> · ${esc(e.empresa)} · ${esc(e.local)}</span><button type="button" data-id="${esc(e.id)}">Borrar</button></li>`).join(""):`<li class="empty" style="background:none;padding:4px 0">Aún no hay entradas hoy.</li>`;
+  if($("hoja").classList.contains("on"))renderTabla();
+}
+
+$("f").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const e={local:limpio($("local").value),empresa:limpio($("empresa").value),matricula:limpio($("matricula").value).toUpperCase(),nombre:limpio($("nombre").value)};
+  if(!e.local||!e.empresa||!e.matricula||!e.nombre){msg("Rellena los cuatro campos.",1);for(const k of orden)if(!e[k]){$(k).focus();break}return}
+  const n=new Date();
+  Object.assign(e,{id:n.getTime().toString(36)+Math.random().toString(36).slice(2,6),dia:ymd(n),hora:hm(n),ts:n.getTime()});
+  todas.push(e);
+  if(!guardarTodo()){todas.pop();msg("No se pudo guardar en el iPhone.",1);return}
+  for(const k of orden)$(k).value="";
+  hoyKey=e.dia;msg(`Guardada a las ${e.hora}: ${e.matricula}`);render();
+  $("local").focus();
+});
+function msg(t,err){$("msg").textContent=t;$("msg").className="msg"+(err?" err":"")}
+
+$("lista").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-id]");if(!b)return;
+  const e=todas.find(r=>r.id===b.dataset.id);if(!e)return;
+  borrar=e.id;$("dlgt").textContent=`¿Borrar la entrada de ${e.nombre} (${e.matricula}) de las ${e.hora}?`;$("dlg").classList.add("on");
+});
+$("no").addEventListener("click",()=>{$("dlg").classList.remove("on");borrar=null});
+$("si").addEventListener("click",()=>{const i=todas.findIndex(r=>r.id===borrar);$("dlg").classList.remove("on");borrar=null;if(i<0)return;const quitada=todas.splice(i,1);if(!guardarTodo()){todas.splice(i,0,...quitada);msg("No se pudo borrar.",1);return}msg("Entrada borrada.");render()});
+
+// ---------- Hoja tipo Excel ----------
+const filas=k=>delDia(k).map(e=>[e.nombre,e.hora,e.matricula,e.empresa,e.local]);
+function renderTabla(){
+  const f=filas(diaKey);
+  $("tabla").innerHTML=`<thead><tr><th class="rn"></th>${[..."ABCDE"].map(c=>`<th class="col">${c}</th>`).join("")}</tr><tr><th class="rn">1</th>${COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${f.length?f.map((r,i)=>`<tr><td class="rn">${i+2}</td>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join(""):`<tr><td class="rn">2</td><td colspan="5" style="color:#888">Sin entradas este día</td></tr>`}</tbody>`;
+  $("nota").textContent=`${larga(diaKey)} · ${f.length} entrada${f.length===1?"":"s"}`;
+}
+$("ver").addEventListener("click",()=>{document.activeElement?.blur();diaKey=hoyKey;$("dia").value=hoyKey;$("dia").max=hoyKey;$("hoja").classList.add("on");renderTabla()});
+$("cerrar").addEventListener("click",()=>$("hoja").classList.remove("on"));
+$("dia").addEventListener("change",()=>{if($("dia").value){diaKey=$("dia").value;renderTabla()}});
+
+$("copiar").addEventListener("click",async()=>{
+  const tsv=[COLS,...filas(diaKey)].map(r=>r.map(c=>String(c).replace(/[\t\n]/g," ")).join("\t")).join("\n");
+  try{await navigator.clipboard.writeText(tsv);$("nota").textContent="Tabla copiada: pégala en Excel."}
+  catch(e){$("nota").textContent="No se pudo copiar."}
+});
+
+$("xlsx").addEventListener("click",async()=>{
+  const nombre=`accesos-${diaKey}.xlsx`;
+  const blob=new Blob([XLSXmini.libro(diaKey,[COLS,...filas(diaKey)])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const file=new File([blob],nombre,{type:blob.type});
+  try{
+    if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:nombre});return}
+  }catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+});
+
+addEventListener("keydown",e=>{if(e.key==="Escape"){if($("dlg").classList.contains("on"))$("no").click();else if($("hoja").classList.contains("on"))$("cerrar").click()}});
+// Si se abre en otra pestaña o vuelve del fondo, recarga los datos
+addEventListener("storage",e=>{if(e.key===KEY){cargar();render()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){cargar();tick();render()}});
+
+tick();setInterval(tick,5000);render();
+
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
