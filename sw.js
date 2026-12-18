@@ -1,5 +1,5 @@
 // Guarda la app en el iPhone para que funcione sin conexión.
-const CACHE = "accesos-v2";
+const CACHE = "accesos-v3";
 const FILES = ["./", "index.html", "xlsx.js", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
